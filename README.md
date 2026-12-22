@@ -1,6 +1,12 @@
 # Berka Bank Analytics (dbt + DuckDB)
 This is a dbt project that models the Berka Czech bank dataset (accounts, clients, transactions, loans, and cards) in DuckDB, with tests, an incremental fact table, and an account snapshot.
 
+## Power BI Dashboard
+
+![Berka Bank loan portfolio dashboard](docs/dashboard.png)
+
+Star schema built on the dbt marts: `fct_loans` → `dim_accounts` → `dim_districts`, with many-to-one, single-direction relationships and DAX measures for total loan amount, loan count, and problem loan rate.
+
 ## Why I built this
 I wanted a real dataset where the tables connect and the data isn't perfectly clean. Berka is real, anonymized data from a Czech bank that contains accounts, clients, transactions, loans, and cards. I picked it because I never built a dbt project before. I wanted to practice building facts and dimensions, an incremental load, and a snapshot.
 
@@ -15,7 +21,7 @@ In account 131, on 1995-06-13, there were two transactions. Transaction 40157 wa
 ![Lineage graph](docs/lineage.png)
 
 ### Staging
-The staging layer gives every later model one clean version of each source table. If a column name or type needs fixing, I can fix it in one place. The staging layer renames columns, casts dates and amounts to proper types, and translates the main Czech codes (statement frequency, transaction type, and loan status) into English labels using the dataset author's guide. It doesn't join or filter anything. There are 29 generic tests that check it for unique and not null IDs, relationships, and accepted values. The sources it reads from have freshness checks that use a load timestamp.
+The staging layer gives every later model one clean version of each source table. If a column name or type needs fixing, I can fix it in one place. The staging layer renames columns, casts dates and amounts to proper types, capitalizes region names for consistency, and translates the main Czech codes (statement frequency, transaction type, and loan status) into English labels using the dataset author's guide. It doesn't join or filter anything. There are 29 generic tests that check it for unique and not null IDs, relationships, and accepted values. The sources it reads from have freshness checks that use a load timestamp.
 
 ### Intermediate
 The intermediate layer holds logic that doesn't belong in staging but isn't a final table yet. It has two views. One keeps only the owner of each account, and every account has exactly one owner. The other adds a signed amount, which is positive for credits and negative for debits and cash withdrawals, using a macro so the logic lives in one place. A singular test checks these signs against the real balances on days with a single transaction. Only `dim_accounts` and `fct_transactions` read from these views.
