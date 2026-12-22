@@ -1,7 +1,7 @@
 select
     district_id,
     A2 as district_name,
-    A3 as region,
+    upper(left(A3, 1)) || substr(A3, 2) as region,
     A4 as population,
     A10 as urban_inhabitants_pct,
     A11 as avg_salary,
